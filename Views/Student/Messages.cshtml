@@ -1,0 +1,128 @@
+@model StudentInboxViewModel
+@{
+    ViewData["Title"] = "Mesazhet";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Mesazhet</h1>
+                <p class="text-muted mb-0">Shikoni mesazhet dhe ftesat e dërguara nga kompanitë dhe përgjigjuni atyre.</p>
+            </div>
+            <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Paneli im
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Gjithsej mesazhe</div>
+                <div class="fs-4 fw-bold">@Model.TotalCount</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Të palexuara</div>
+                <div class="fs-4 fw-bold text-primary">@Model.UnreadCount</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Në pritje</div>
+                <div class="fs-4 fw-bold text-warning">@Model.PendingCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sb-card p-3 mb-4">
+        <form method="get" asp-action="Messages" class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-4">
+                <label for="messageStatusFilter" class="form-label small fw-semibold">Filtro sipas statusit</label>
+                <select id="messageStatusFilter" name="status" class="form-select">
+                    <option value="">Të gjitha statuset</option>
+                    <option value="@ContactMessageStatus.Pending" selected="@(Model.StatusFilter == ContactMessageStatus.Pending)">Në pritje</option>
+                    <option value="@ContactMessageStatus.Replied" selected="@(Model.StatusFilter == ContactMessageStatus.Replied)">U përgjigj</option>
+                    <option value="@ContactMessageStatus.Declined" selected="@(Model.StatusFilter == ContactMessageStatus.Declined)">Refuzuar</option>
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-sb-primary">Filtro</button>
+                <a asp-action="Messages" class="btn btn-sb-outline">Pastro</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Messages.Any())
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var item in Model.Messages)
+            {
+                <div class="sb-card sb-card-hover p-4 @(item.IsReadByStudent ? "" : "border-primary")">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-4">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrWhiteSpace(item.CompanyLogoPath))
+                                {
+                                    <img src="@item.CompanyLogoPath" alt="@item.CompanyName" class="sb-company-logo" />
+                                }
+                                else
+                                {
+                                    <div class="sb-company-placeholder">
+                                        @(item.CompanyName.Length > 0 ? item.CompanyName[..1].ToUpperInvariant() : "K")
+                                    </div>
+                                }
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-truncate">@item.CompanyName</div>
+                                    <div class="small text-muted text-truncate">
+                                        @(item.CompanyIndustry ?? "Kompani")
+                                        @if (!string.IsNullOrWhiteSpace(item.CompanyCity))
+                                        {
+                                            <span>&bull; @item.CompanyCity</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="badge @item.Status.ToBadgeClass()">@item.Status.ToAlbanian()</span>
+                                @if (!item.IsReadByStudent)
+                                {
+                                    <span class="badge bg-primary">I palexuar</span>
+                                }
+                                <span class="small text-muted">@item.SentAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">@item.Subject</h6>
+                            <p class="small text-secondary mb-0">@item.MessagePreview</p>
+                        </div>
+
+                        <div class="col-lg-3 text-lg-end">
+                            <a asp-action="MessageDetails" asp-route-id="@item.Id" class="btn btn-sb-primary btn-sm">
+                                <i class="bi bi-envelope-open me-1"></i> Hap mesazhin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sb-card p-5 text-center">
+            <i class="bi bi-envelope fs-1 text-muted d-block mb-3"></i>
+            <h5 class="fw-bold">Nuk keni mesazhe të pranuara</h5>
+            <p class="text-muted mb-3">
+                Kur kompanitë t'ju dërgojnë kërkesa kontakti ose ftesa për praktikë, ato do të shfaqen këtu.
+            </p>
+            <a asp-action="Profile" class="btn btn-sb-outline">
+                <i class="bi bi-person-gear me-1"></i> Kontrollo dukshmërinë e profilit
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,108 @@
+@model CompanyApplicantsViewModel
+@{
+    ViewData["Title"] = "Aplikantët";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Aplikantët</h1>
+                <p class="text-muted mb-0">Shikoni kandidatët që kanë aplikuar në praktikat e kompanisë suaj.</p>
+            </div>
+            <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">Paneli i kompanisë</a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="sb-card p-3 mb-4">
+        <form method="get" asp-action="Applicants" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Praktika</label>
+                <select name="internshipId" class="form-select">
+                    <option value="">Të gjitha praktikat</option>
+                    @foreach (var item in Model.CompanyInternships)
+                    {
+                        <option value="@item.Id" selected="@(Model.InternshipId == item.Id)">@item.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Statusi i aplikimit</label>
+                <select name="status" class="form-select">
+                    <option value="">Të gjitha statuset</option>
+                    <option value="@ApplicationStatus.Submitted" selected="@(Model.StatusFilter == ApplicationStatus.Submitted)">I dërguar</option>
+                    <option value="@ApplicationStatus.UnderReview" selected="@(Model.StatusFilter == ApplicationStatus.UnderReview)">Në shqyrtim</option>
+                    <option value="@ApplicationStatus.Accepted" selected="@(Model.StatusFilter == ApplicationStatus.Accepted)">I pranuar</option>
+                    <option value="@ApplicationStatus.Rejected" selected="@(Model.StatusFilter == ApplicationStatus.Rejected)">I refuzuar</option>
+                    <option value="@ApplicationStatus.Withdrawn" selected="@(Model.StatusFilter == ApplicationStatus.Withdrawn)">I tërhequr</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sb-primary flex-grow-1">Filtro</button>
+                <a asp-action="Applicants" class="btn btn-sb-outline">Pastro</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Applications.Any())
+    {
+        <div class="sb-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kandidati</th>
+                            <th>Studimet &amp; Qyteti</th>
+                            <th>Praktika</th>
+                            <th>Data</th>
+                            <th>Statusi</th>
+                            <th class="text-end">Veprime</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var app in Model.Applications)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@app.StudentProfile.FirstName @app.StudentProfile.LastName</div>
+                                    <div class="small text-muted">@app.StudentProfile.Email</div>
+                                </td>
+                                <td class="small">
+                                    <div>@app.StudentProfile.StudyProgram</div>
+                                    <div class="text-muted">@app.StudentProfile.University &bull; @app.StudentProfile.City</div>
+                                </td>
+                                <td class="small fw-medium">@app.Internship.Title</td>
+                                <td class="small text-muted">@app.AppliedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    <span class="badge @app.Status.ToBadgeClass()">@app.Status.ToAlbanian()</span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        @if (!string.IsNullOrWhiteSpace(app.StudentProfile.CvFileName))
+                                        {
+                                            <a asp-controller="Application" asp-action="DownloadCv" asp-route-studentProfileId="@app.StudentProfileId"
+                                               class="btn btn-sm btn-outline-secondary" title="Shkarko CV (PDF)">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            </a>
+                                        }
+                                        <a asp-action="ReviewApplication" asp-route-id="@app.Id" class="btn btn-sm btn-sb-primary">
+                                            Shqyrto detajet
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="sb-card p-5 text-center text-muted">
+            Nuk u gjet asnjë aplikim sipas kritereve të zgjedhura.
+        </div>
+    }
+</div>

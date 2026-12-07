@@ -1,0 +1,90 @@
+@model List<InternshipApplication>
+@{
+    ViewData["Title"] = "Aplikimet e mia";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Aplikimet e mia</h1>
+                <p class="text-muted mb-0">Ndiqni statusin e çdo aplikimi dhe menaxhoni aplikimet aktive.</p>
+            </div>
+            <a asp-controller="Internship" asp-action="Index" class="btn btn-sb-teal btn-sm">
+                <i class="bi bi-search me-1"></i> Shfleto praktika të reja
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    @if (Model.Any())
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var app in Model)
+            {
+                <div class="sb-card p-4">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-6">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge @app.Status.ToBadgeClass()">@app.Status.ToAlbanian()</span>
+                                <span class="small text-muted">Aplikuar më @app.AppliedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                            </div>
+                            <h5 class="fw-bold mb-1">
+                                <a asp-controller="Internship" asp-action="Details" asp-route-id="@app.InternshipId" class="text-decoration-none text-dark">
+                                    @app.Internship.Title
+                                </a>
+                            </h5>
+                            <div class="small text-muted">
+                                @app.Internship.CompanyProfile.CompanyName &bull; @app.Internship.City &bull; @app.Internship.Category.Name
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="small fw-semibold text-muted mb-1">Mesazhi juaj motivues:</div>
+                            <p class="small text-secondary mb-0">
+                                @(app.MotivationMessage.Length > 150 ? app.MotivationMessage[..150] + "..." : app.MotivationMessage)
+                            </p>
+                            @if (!string.IsNullOrWhiteSpace(app.CompanyNotes))
+                            {
+                                <div class="mt-2 p-2 rounded bg-light small border">
+                                    <strong>Shënim nga kompania:</strong> @app.CompanyNotes
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-lg-2 text-lg-end">
+                            @if (app.Status == ApplicationStatus.Submitted || app.Status == ApplicationStatus.UnderReview)
+                            {
+                                <form asp-controller="Application" asp-action="Withdraw" method="post"
+                                      onsubmit="return confirm('A jeni i sigurt që dëshironi ta tërhiqni këtë aplikim?');">
+                                    <input type="hidden" name="id" value="@app.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i> Tërhiq aplikimin
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-controller="Internship" asp-action="Details" asp-route-id="@app.InternshipId" class="btn btn-sb-outline btn-sm">
+                                    Shiko praktikën
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sb-card p-5 text-center">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+            <h5 class="fw-bold">Nuk keni dërguar ende asnjë aplikim</h5>
+            <p class="text-muted mb-3">Gjeni praktikën e përshtatshme për studimet dhe aftësitë tuaja dhe aplikoni tani.</p>
+            <a asp-controller="Internship" asp-action="Index" class="btn btn-sb-primary">
+                Shfleto praktikat
+            </a>
+        </div>
+    }
+</div>

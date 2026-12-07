@@ -1,0 +1,137 @@
+@model CompanyApplicationDetailViewModel
+@{
+    var app = Model.Application;
+    var student = app.StudentProfile;
+    ViewData["Title"] = $"Shqyrtimi i aplikimit - {student.FirstName} {student.LastName}";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">@student.FirstName @student.LastName</h1>
+                <p class="text-muted mb-0">Aplikim për: <strong>@app.Internship.Title</strong></p>
+            </div>
+            <a asp-action="Applicants" class="btn btn-sb-outline btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Kthehu te aplikantët
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sb-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Profili i kandidatit</h5>
+                    <span class="badge @app.Status.ToBadgeClass() fs-6">@app.Status.ToAlbanian()</span>
+                </div>
+
+                <div class="row g-3 small mb-4">
+                    <div class="col-md-6">
+                        <div class="text-muted">Email</div>
+                        <div class="fw-semibold">@student.Email</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Telefoni</div>
+                        <div class="fw-semibold">@(student.PhoneNumber ?? "Nuk është shënuar")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Qyteti</div>
+                        <div class="fw-semibold">@(student.City ?? "Nuk është shënuar")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Universiteti</div>
+                        <div class="fw-semibold">@(student.University ?? "Nuk është shënuar")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Programi studimor</div>
+                        <div class="fw-semibold">@(student.StudyProgram ?? "Nuk është shënuar")</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Viti akademik</div>
+                        <div class="fw-semibold">@(student.AcademicYear ?? "Nuk është shënuar")</div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(student.Bio))
+                {
+                    <h6 class="fw-bold">Biografia</h6>
+                    <p class="text-secondary small mb-4">@student.Bio</p>
+                }
+
+                <h6 class="fw-bold">Aftësitë</h6>
+                @if (student.StudentSkills.Any())
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var ss in student.StudentSkills)
+                        {
+                            <span class="sb-skill-pill">@ss.Skill.Name (@ss.ProficiencyLevel)</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-4">Studenti nuk ka shtuar aftësi.</p>
+                }
+
+                <h6 class="fw-bold">CV-ja e ngarkuar</h6>
+                @if (!string.IsNullOrWhiteSpace(student.CvFileName))
+                {
+                    <a asp-controller="Application" asp-action="DownloadCv" asp-route-studentProfileId="@student.Id" class="btn btn-sb-outline btn-sm">
+                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Shkarko CV (@student.CvOriginalFileName)
+                    </a>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Studenti nuk ka ngarkuar CV në formatin PDF.</p>
+                }
+            </div>
+
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3">Mesazhi motivues i kandidatit</h5>
+                <p class="text-secondary pre-line mb-0">@app.MotivationMessage</p>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3">Vendimi dhe statusi</h5>
+
+                @if (app.Status == ApplicationStatus.Withdrawn)
+                {
+                    <div class="alert alert-secondary mb-0">
+                        Ky aplikim është tërhequr nga studenti më @app.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy").
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="UpdateApplicationStatus" method="post">
+                        <input type="hidden" name="id" value="@app.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Statusi i ri</label>
+                            <select name="newStatus" class="form-select">
+                                <option value="@ApplicationStatus.Submitted" selected="@(app.Status == ApplicationStatus.Submitted)">I dërguar</option>
+                                <option value="@ApplicationStatus.UnderReview" selected="@(app.Status == ApplicationStatus.UnderReview)">Në shqyrtim</option>
+                                <option value="@ApplicationStatus.Accepted" selected="@(app.Status == ApplicationStatus.Accepted)">I pranuar</option>
+                                <option value="@ApplicationStatus.Rejected" selected="@(app.Status == ApplicationStatus.Rejected)">I refuzuar</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Shënim / Koment për aplikimin</label>
+                            <textarea name="companyNotes" rows="4" class="form-control" maxlength="1000"
+                                      placeholder="p.sh. I ftuar në intervistë të martën në ora 10:00...">@app.CompanyNotes</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-sb-primary w-100">
+                            <i class="bi bi-check2-square me-1"></i> Përditëso statusin
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

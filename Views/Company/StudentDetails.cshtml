@@ -1,0 +1,170 @@
+@model PublicStudentDetailViewModel
+@{
+    ViewData["Title"] = $"{Model.FullName} - Profili i Studentit";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-action="Dashboard">Paneli i kompanisë</a></li>
+                <li class="breadcrumb-item"><a asp-action="Students">Gjej Studentë</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.FullName</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-2">
+            <div class="d-flex align-items-center gap-3">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilePhotoPath))
+                {
+                    <img src="@Model.ProfilePhotoPath" alt="@Model.FullName"
+                         class="rounded-circle object-fit-cover border flex-shrink-0" style="width: 76px; height: 76px;" />
+                }
+                else
+                {
+                    <div class="sb-company-placeholder rounded-circle" style="width: 76px; height: 76px; font-size: 1.5rem;">
+                        @Model.Initials
+                    </div>
+                }
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge rounded-pill @Model.Availability.ToBadgeClass()">
+                            @Model.Availability.ToAlbanian()
+                        </span>
+                    </div>
+                    <h1 class="h3 fw-bold mb-1">@Model.FullName</h1>
+                    <div class="text-muted">
+                        @Model.StudyProgram &bull; @Model.City
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sb-teal btn-sm" data-bs-toggle="modal" data-bs-target="#contactStudentModal">
+                    <i class="bi bi-envelope-paper me-1"></i> Kontakto Studentin
+                </button>
+                <a asp-action="Students" class="btn btn-sb-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Kthehu te lista
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sb-card p-4 p-lg-5 mb-4">
+                <h5 class="fw-bold mb-3">Biografia profesionale</h5>
+                <p class="text-secondary pre-line mb-4">@Model.Bio</p>
+
+                <h5 class="fw-bold mb-3">Aftësitë dhe teknologjitë</h5>
+                @if (Model.Skills.Any())
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var skill in Model.Skills)
+                        {
+                            <span class="sb-skill-pill">
+                                @skill.Name <span class="text-muted">(@skill.ProficiencyLevel)</span>
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Nuk ka aftësi të listuara.</p>
+                }
+            </div>
+
+            <div class="sb-card p-4 p-lg-5">
+                <h5 class="fw-bold mb-3">Arsimimi dhe Informata shtesë</h5>
+                <div class="row g-3 small">
+                    <div class="col-md-6">
+                        <div class="text-muted">Universiteti / Kolegji</div>
+                        <div class="fw-semibold">@Model.University</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Programi studimor / Fusha</div>
+                        <div class="fw-semibold">@Model.StudyProgram</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Viti akademik</div>
+                        <div class="fw-semibold">@Model.AcademicYear</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Qyteti</div>
+                        <div class="fw-semibold">@Model.City</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Languages))
+                    {
+                        <div class="col-12">
+                            <div class="text-muted">Gjuhët</div>
+                            <div class="fw-semibold">@Model.Languages</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sb-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Disponueshmëria</h5>
+                <div class="mb-2">
+                    <span class="badge rounded-pill @Model.Availability.ToBadgeClass() px-3 py-2">
+                        @Model.Availability.ToAlbanian()
+                    </span>
+                </div>
+                <p class="small text-muted mb-0">
+                    Për të mbrojtur privatësinë e studentit, të dhënat personale të kontaktit ndahen vetëm kur studenti aplikon në një praktikë tuajën.
+                </p>
+            </div>
+
+            <div class="sb-card p-4 mb-4">
+                <h5 class="fw-bold mb-2">Kontakt direkt</h5>
+                <p class="small text-muted mb-3">
+                    Dërgoni një mesazh ose ftesë për intervistë studentit përmes platformës SkillBridge.
+                </p>
+                <button type="button" class="btn btn-sb-teal w-100" data-bs-toggle="modal" data-bs-target="#contactStudentModal">
+                    <i class="bi bi-envelope-paper me-2"></i>Kontakto Studentin
+                </button>
+            </div>
+
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>CV e Studentit</h5>
+                @if (Model.CanDownloadCv)
+                {
+                    <p class="small text-muted mb-3">
+                        Studenti ka lejuar shkarkimin e CV-së së tij nga kompanitë e verifikuara.
+                    </p>
+                    <a asp-controller="Application" asp-action="DownloadCv" asp-route-studentProfileId="@Model.Id" class="btn btn-sb-primary w-100">
+                        <i class="bi bi-download me-2"></i>Shkarko CV (PDF)
+                    </a>
+                }
+                else
+                {
+                    <div class="p-3 rounded bg-light border small text-muted mb-0">
+                        <i class="bi bi-lock me-1"></i>
+                        CV-ja nuk është e disponueshme për shkarkim (studenti nuk ka aktivizuar lejen e shkarkimit ose nuk ka ngarkuar ende CV).
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_ContactStudentModalPartial" model="Model.ContactForm" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (Model.OpenContactModal)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const modalEl = document.getElementById("contactStudentModal");
+                if (modalEl && window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                }
+            });
+        </script>
+    }
+}

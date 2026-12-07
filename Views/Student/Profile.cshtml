@@ -1,0 +1,234 @@
+@model StudentProfileEditViewModel
+@{
+    ViewData["Title"] = "Profili i Studentit & CV";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Profili im dhe CV-ja</h1>
+                <p class="text-muted mb-0">Mbani të përditësuara të dhënat akademike, privatësinë dhe CV-në tuaj në PDF.</p>
+            </div>
+            <a asp-action="Skills" class="btn btn-sb-outline btn-sm">
+                <i class="bi bi-stars me-1"></i> Menaxho aftësitë
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sb-card p-4 p-lg-5">
+                <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label fw-semibold"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="+383 44 000 000" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label fw-semibold"></label>
+                            <select asp-for="City" class="form-select">
+                                <option value="">Zgjidh qytetin...</option>
+                                @foreach (var city in KosovoConstants.Cities)
+                                {
+                                    <option value="@city">@city</option>
+                                }
+                            </select>
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="AcademicYear" class="form-label fw-semibold"></label>
+                            <select asp-for="AcademicYear" class="form-select">
+                                <option value="">Zgjidh vitin...</option>
+                                @foreach (var year in KosovoConstants.AcademicYears)
+                                {
+                                    <option value="@year">@year</option>
+                                }
+                            </select>
+                            <span asp-validation-for="AcademicYear" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="University" class="form-label fw-semibold"></label>
+                            <select asp-for="University" class="form-select">
+                                <option value="">Zgjidh universitetin...</option>
+                                @foreach (var uni in KosovoConstants.Universities)
+                                {
+                                    <option value="@uni">@uni</option>
+                                }
+                            </select>
+                            <span asp-validation-for="University" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="StudyProgram" class="form-label fw-semibold"></label>
+                            <input asp-for="StudyProgram" class="form-control" placeholder="p.sh. Shkenca Kompjuterike" />
+                            <span asp-validation-for="StudyProgram" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Availability" class="form-label fw-semibold"></label>
+                            <select asp-for="Availability" class="form-select">
+                                <option value="@InternshipAvailability.Immediately">Menjëherë i/e gatshme</option>
+                                <option value="@InternshipAvailability.PartTime">Me orar të shkurtuar (Part-time)</option>
+                                <option value="@InternshipAvailability.FullTime">Me orar të plotë (Full-time)</option>
+                                <option value="@InternshipAvailability.SummerOrFlexible">Praktikë verore / Fleksibile</option>
+                                <option value="@InternshipAvailability.NotAvailable">Jo i/e disponueshëm aktualisht</option>
+                            </select>
+                            <span asp-validation-for="Availability" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Languages" class="form-label fw-semibold"></label>
+                            <input asp-for="Languages" class="form-control" placeholder="p.sh. Shqip (Amtare), Anglisht (C1)" />
+                            <span asp-validation-for="Languages" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Bio" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Bio" rows="4" class="form-control" placeholder="Shkruani shkurtimisht për interesat tuaja, projektet akademike dhe objektivat..."></textarea>
+                            <span asp-validation-for="Bio" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ProfilePhotoFile" class="form-label fw-semibold"></label>
+                            <input asp-for="ProfilePhotoFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+                            <div class="form-text">PNG, JPG, JPEG ose WEBP, maks. 2 MB.</div>
+                            <span asp-validation-for="ProfilePhotoFile" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="CvFile" class="form-label fw-semibold"></label>
+                            <input asp-for="CvFile" type="file" accept=".pdf,application/pdf" class="form-control" />
+                            <div class="form-text">Vetëm skedarë PDF, maksimalisht 5 MB.</div>
+                            <span asp-validation-for="CvFile" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Privacy & Visibility Settings -->
+                    <div class="p-4 rounded-3 bg-light border">
+                        <h5 class="fw-bold mb-2">
+                            <i class="bi bi-shield-lock text-primary me-2"></i>Privatësia e Profilit
+                        </h5>
+                        <p class="small text-muted mb-3">
+                            Kontrolloni nëse kompanitë e regjistruara mund ta zbulojnë profilin tuaj në kërkimin e talenteve. Email-i dhe numri i telefonit nuk shfaqen publikisht në kërkim.
+                        </p>
+
+                        <div class="form-check form-switch mb-3">
+                            <input asp-for="IsProfileVisibleToCompanies" class="form-check-input" role="switch" />
+                            <label asp-for="IsProfileVisibleToCompanies" class="form-check-label fw-semibold"></label>
+                            <div class="small text-muted">
+                                Kur aktivizohet, profili juaj shfaqet në rezultatet e kërkimit për kompanitë e verifikuara (nëse keni plotësuar të dhënat bazë, biografinë dhe së paku një aftësi).
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mb-0">
+                            <input asp-for="AllowCompaniesToDownloadCv" class="form-check-input" role="switch" />
+                            <label asp-for="AllowCompaniesToDownloadCv" class="form-check-label fw-semibold"></label>
+                            <div class="small text-muted">
+                                Kur është e çaktivizuar, CV-ja juaj mbetet private dhe mund të shihet vetëm kur aplikoni direkt në një shpallje praktike.
+                            </div>
+                        </div>
+
+                        @if (Model.IsProfileVisibleToCompanies && !Model.IsProfileEligibleForDiscovery)
+                        {
+                            <div class="alert alert-warning small mt-3 mb-0">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Profili juaj është shënuar si i dukshëm, por ende nuk shfaqet në kërkimin e kompanive sepse duhen plotësuar: qyteti, universiteti, programi studimor, viti akademik, biografia dhe së paku një aftësi.
+                            </div>
+                        }
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-sb-primary px-4">
+                            <i class="bi bi-save me-2"></i>Ruaj ndryshimet
+                        </button>
+                        <a asp-action="Dashboard" class="btn btn-sb-outline">Kthehu te paneli</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sb-card p-4 text-center mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-person-bounding-box text-primary me-2"></i>Foto e Profilit</h5>
+                @if (!string.IsNullOrWhiteSpace(Model.CurrentProfilePhotoPath))
+                {
+                    <img src="@Model.CurrentProfilePhotoPath" alt="@Model.FirstName @Model.LastName"
+                         class="rounded-circle object-fit-cover border mx-auto mb-3 d-block" style="width: 110px; height: 110px;" />
+                    <form asp-action="DeletePhoto" method="post" onsubmit="return confirm('A jeni i sigurt që dëshironi ta fshini foton e profilit?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash me-1"></i> Fshi foton
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    var initials = $"{(Model.FirstName.Length > 0 ? Model.FirstName[0] : 'S')}{(Model.LastName.Length > 0 ? Model.LastName[0] : 'B')}".ToUpperInvariant();
+                    <div class="sb-company-placeholder rounded-circle mx-auto mb-3" style="width: 110px; height: 110px; font-size: 2rem;">
+                        @initials
+                    </div>
+                    <p class="small text-muted mb-0">Nuk keni ngarkuar ende foto profili. Mund ta shtoni përmes formularit majtas.</p>
+                }
+            </div>
+
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Statusi i CV-së</h5>
+                @if (Model.HasCv)
+                {
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="fw-semibold text-truncate">@Model.CurrentCvOriginalFileName</div>
+                        @if (Model.CurrentCvUploadedAt.HasValue)
+                        {
+                            <div class="small text-muted">
+                                Ngarkuar më: @Model.CurrentCvUploadedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                            </div>
+                        }
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Application" asp-action="DownloadCv" asp-route-studentProfileId="@Model.StudentProfileId" class="btn btn-sb-outline btn-sm">
+                            <i class="bi bi-download me-1"></i> Shkarko CV-në aktuale
+                        </a>
+                        <form asp-action="DeleteCv" method="post" onsubmit="return confirm('A jeni i sigurt që dëshironi ta fshini CV-në?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                <i class="bi bi-trash me-1"></i> Fshi CV-në
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">
+                        Nuk keni ngarkuar ende asnjë CV. Ngarkoni CV-në tuaj në formatin PDF duke përdorur formularin majtas për t'ua lehtësuar kompanive vlerësimin e profilit tuaj.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

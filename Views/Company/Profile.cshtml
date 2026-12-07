@@ -1,0 +1,105 @@
+@model CompanyProfileEditViewModel
+@{
+    ViewData["Title"] = "Profili i Kompanisë";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1">Profili i Kompanisë</h1>
+        <p class="text-muted mb-0">Përditësoni informacionet dhe logon e kompanisë tuaj.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sb-card p-4 p-lg-5">
+                <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="CompanyName" class="form-label fw-semibold"></label>
+                            <input asp-for="CompanyName" class="form-control" />
+                            <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label fw-semibold"></label>
+                            <select asp-for="City" class="form-select">
+                                <option value="">Zgjidh qytetin...</option>
+                                @foreach (var city in KosovoConstants.Cities)
+                                {
+                                    <option value="@city">@city</option>
+                                }
+                            </select>
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Industry" class="form-label fw-semibold"></label>
+                            <select asp-for="Industry" class="form-select">
+                                <option value="">Zgjidh industrinë...</option>
+                                @foreach (var ind in KosovoConstants.Industries)
+                                {
+                                    <option value="@ind">@ind</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Industry" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ContactEmail" class="form-label fw-semibold"></label>
+                            <input asp-for="ContactEmail" class="form-control" />
+                            <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Website" class="form-label fw-semibold"></label>
+                            <input asp-for="Website" class="form-control" placeholder="https://kompania.com" />
+                            <span asp-validation-for="Website" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description" rows="5" class="form-control" placeholder="Përshkruani aktivitetin, kulturën e punës dhe ekipin tuaj..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="LogoFile" class="form-label fw-semibold"></label>
+                            <input asp-for="LogoFile" type="file" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+                            <span asp-validation-for="LogoFile" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-sb-primary px-4">
+                            <i class="bi bi-save me-2"></i>Ruaj ndryshimet
+                        </button>
+                        <a asp-action="Dashboard" class="btn btn-sb-outline">Kthehu te paneli</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sb-card p-4 text-center">
+                <h5 class="fw-bold mb-3">Logo aktuale</h5>
+                @if (!string.IsNullOrWhiteSpace(Model.CurrentLogoPath))
+                {
+                    <img src="@Model.CurrentLogoPath" alt="@Model.CompanyName" class="sb-company-logo-lg mx-auto mb-3" style="width:110px;height:110px;" />
+                }
+                else
+                {
+                    <div class="sb-company-placeholder mx-auto mb-3" style="width:110px;height:110px;font-size:2.2rem;">
+                        @(Model.CompanyName.Length > 0 ? Model.CompanyName[..1].ToUpperInvariant() : "K")
+                    </div>
+                }
+                <p class="small text-muted mb-0">Logoja shfaqet në të gjitha shpalljet tuaja të praktikave.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

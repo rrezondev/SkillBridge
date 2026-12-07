@@ -1,0 +1,104 @@
+@model RegisterCompanyViewModel
+@{
+    ViewData["Title"] = "Regjistrimi i Kompanisë";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="sb-card p-4 p-lg-5">
+                <div class="mb-4">
+                    <span class="badge bg-success-subtle text-success mb-2 px-3 py-2 rounded-pill">Llogari Kompanie</span>
+                    <h1 class="h3 fw-bold mb-1">Regjistro kompaninë në SkillBridge</h1>
+                    <p class="text-muted small mb-0">Publiko shpallje për praktika dhe rekruto talentet e reja nga universitetet e Kosovës.</p>
+                </div>
+
+                <form asp-action="RegisterCompany" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="CompanyName" class="form-label fw-semibold"></label>
+                            <input asp-for="CompanyName" class="form-control" placeholder="Emri zyrtar i kompanisë" />
+                            <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label fw-semibold"></label>
+                            <select asp-for="City" class="form-select">
+                                @foreach (var city in KosovoConstants.Cities)
+                                {
+                                    <option value="@city">@city</option>
+                                }
+                            </select>
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Industry" class="form-label fw-semibold"></label>
+                            <select asp-for="Industry" class="form-select">
+                                <option value="">Zgjidh industrinë...</option>
+                                @foreach (var ind in KosovoConstants.Industries)
+                                {
+                                    <option value="@ind">@ind</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Industry" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Website" class="form-label fw-semibold"></label>
+                            <input asp-for="Website" class="form-control" placeholder="https://kompania.com" />
+                            <span asp-validation-for="Website" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label fw-semibold"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" class="form-control" placeholder="hr@kompania.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ContactEmail" class="form-label fw-semibold"></label>
+                            <input asp-for="ContactEmail" class="form-control" placeholder="praktika@kompania.com" />
+                            <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label fw-semibold"></label>
+                            <input asp-for="Password" class="form-control" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-sb-teal py-2">
+                            <i class="bi bi-building-add me-2"></i>Krijo llogarinë e kompanisë
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center small mt-4">
+                    Keni tashmë llogari? <a asp-action="Login" class="fw-semibold">Hyni këtu</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

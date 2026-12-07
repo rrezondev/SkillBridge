@@ -1,0 +1,44 @@
+@model ContactStudentFormViewModel
+
+<div class="modal fade" id="contactStudentModal" tabindex="-1" aria-labelledby="contactStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" id="contactStudentModalLabel">
+                    <i class="bi bi-envelope-paper me-2 text-primary"></i>Kontakto Studentin
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Mbyll"></button>
+            </div>
+            <form asp-controller="Company" asp-action="ContactStudent" method="post">
+                <div class="modal-body p-4">
+                    <input type="hidden" asp-for="StudentProfileId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label fw-semibold"></label>
+                        <input asp-for="Subject" class="form-control" placeholder="p.sh. Ftesë për intervistë praktike" />
+                        <span asp-validation-for="Subject" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <label asp-for="Message" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Message" rows="5" class="form-control"
+                                  placeholder="Shkruani arsyen e kontaktit, pozitën e praktikës ose detaje shtesë për studentin..."></textarea>
+                        <span asp-validation-for="Message" class="text-danger small"></span>
+                    </div>
+
+                    <div class="small text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Mesazhi dërgohet përmes platformës SkillBridge duke ruajtur privatësinë e studentit.
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-sb-outline" data-bs-dismiss="modal">Anulo</button>
+                    <button type="submit" class="btn btn-sb-primary">
+                        <i class="bi bi-send me-1"></i> Dërgo Mesazhin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

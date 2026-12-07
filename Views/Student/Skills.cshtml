@@ -1,0 +1,96 @@
+@model StudentSkillsViewModel
+@{
+    ViewData["Title"] = "Aftësitë e mia";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Aftësitë Profesionale</h1>
+                <p class="text-muted mb-0">Shtoni aftësitë tuaja teknike dhe personale për të marrë rekomandime më të sakta.</p>
+            </div>
+            <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">Kthehu te paneli</a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3">Shto aftësi të re</h5>
+                <form asp-action="AddSkill" method="post">
+                    <div class="mb-3">
+                        <label asp-for="SkillName" class="form-label fw-semibold"></label>
+                        <input asp-for="SkillName" class="form-control" placeholder="p.sh. C#, SQL Server, Figma..." list="skillsDatalist" />
+                        <datalist id="skillsDatalist">
+                            @foreach (var s in Model.SuggestedSkills)
+                            {
+                                <option value="@s.Name"></option>
+                            }
+                        </datalist>
+                        <span asp-validation-for="SkillName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProficiencyLevel" class="form-label fw-semibold"></label>
+                        <select asp-for="ProficiencyLevel" class="form-select">
+                            <option value="Fillestar">Fillestar</option>
+                            <option value="Mesatar">Mesatar</option>
+                            <option value="I avancuar">I avancuar</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-sb-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Shto aftësinë
+                    </button>
+                </form>
+
+                @if (Model.SuggestedSkills.Any())
+                {
+                    <hr class="my-4" />
+                    <div class="small fw-semibold text-muted mb-2">Sugjerime të shpejta:</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var s in Model.SuggestedSkills.Take(12))
+                        {
+                            <button type="button" class="btn btn-sm btn-light border rounded-pill" data-skill-quick="@s.Name">
+                                + @s.Name
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3">Aftësitë e regjistruara (@Model.CurrentSkills.Count)</h5>
+                @if (Model.CurrentSkills.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var ss in Model.CurrentSkills)
+                        {
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-semibold">@ss.Skill.Name</span>
+                                    <span class="badge bg-light text-secondary border ms-2">@ss.ProficiencyLevel</span>
+                                </div>
+                                <form asp-action="RemoveSkill" method="post">
+                                    <input type="hidden" name="skillId" value="@ss.SkillId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-lg"></i> Hiq
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Ende nuk keni shtuar asnjë aftësi në profilin tuaj.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

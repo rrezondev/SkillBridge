@@ -1,0 +1,95 @@
+@model AdminApplicationsViewModel
+@{
+    ViewData["Title"] = "Menaxhimi i Aplikimeve";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Të gjitha Aplikimet</h1>
+                <p class="text-muted mb-0">Monitoroni dhe menaxhoni aplikimet e dërguara në platformë.</p>
+            </div>
+            <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">Paneli Admin</a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="sb-card p-3 mb-4">
+        <form method="get" asp-action="Applications" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Kërko</label>
+                <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Studenti, praktika ose kompania..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Statusi</label>
+                <select name="status" class="form-select">
+                    <option value="">Të gjitha statuset</option>
+                    <option value="@ApplicationStatus.Submitted" selected="@(Model.StatusFilter == ApplicationStatus.Submitted)">I dërguar</option>
+                    <option value="@ApplicationStatus.UnderReview" selected="@(Model.StatusFilter == ApplicationStatus.UnderReview)">Në shqyrtim</option>
+                    <option value="@ApplicationStatus.Accepted" selected="@(Model.StatusFilter == ApplicationStatus.Accepted)">I pranuar</option>
+                    <option value="@ApplicationStatus.Rejected" selected="@(Model.StatusFilter == ApplicationStatus.Rejected)">I refuzuar</option>
+                    <option value="@ApplicationStatus.Withdrawn" selected="@(Model.StatusFilter == ApplicationStatus.Withdrawn)">I tërhequr</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-sb-primary flex-grow-1">Filtro</button>
+                <a asp-action="Applications" class="btn btn-sb-outline">Pastro</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="sb-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Studenti</th>
+                        <th>Praktika</th>
+                        <th>Kompania</th>
+                        <th>Data</th>
+                        <th>Statusi</th>
+                        <th class="text-end">Veprime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var app in Model.Applications)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@app.StudentProfile.FirstName @app.StudentProfile.LastName</div>
+                                <div class="small text-muted">@app.StudentProfile.Email</div>
+                            </td>
+                            <td class="small">
+                                <a asp-controller="Internship" asp-action="Details" asp-route-id="@app.InternshipId" class="text-decoration-none text-dark fw-medium">
+                                    @app.Internship.Title
+                                </a>
+                            </td>
+                            <td class="small text-muted">@app.Internship.CompanyProfile.CompanyName</td>
+                            <td class="small text-muted">@app.AppliedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            <td><span class="badge @app.Status.ToBadgeClass()">@app.Status.ToAlbanian()</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    @if (!string.IsNullOrWhiteSpace(app.StudentProfile.CvFileName))
+                                    {
+                                        <a asp-controller="Application" asp-action="DownloadCv" asp-route-studentProfileId="@app.StudentProfileId" class="btn btn-sm btn-outline-secondary" title="Shkarko CV">
+                                            <i class="bi bi-file-earmark-pdf"></i>
+                                        </a>
+                                    }
+                                    <form asp-action="DeleteApplication" method="post" class="d-inline"
+                                          onsubmit="return confirm('A jeni i sigurt që dëshironi ta fshini këtë aplikim?');">
+                                        <input type="hidden" name="id" value="@app.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Fshi aplikimin">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

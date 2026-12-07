@@ -1,0 +1,148 @@
+@model CompanySentMessagesViewModel
+@{
+    ViewData["Title"] = "Mesazhet e Dërguara";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Mesazhet e Dërguara</h1>
+                <p class="text-muted mb-0">Ndiqni kërkesat e kontaktit të dërguara te studentët dhe përgjigjet e tyre.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Students" class="btn btn-sb-teal btn-sm">
+                    <i class="bi bi-search me-1"></i> Gjej Studentë
+                </a>
+                <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">
+                    <i class="bi bi-speedometer2 me-1"></i> Paneli i kompanisë
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Gjithsej të dërguara</div>
+                <div class="fs-4 fw-bold">@Model.TotalSentCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Në pritje</div>
+                <div class="fs-4 fw-bold text-warning">@Model.PendingCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Me përgjigje</div>
+                <div class="fs-4 fw-bold text-success">@Model.RepliedCount</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="sb-stat-card">
+                <div class="small text-muted">Të refuzuara</div>
+                <div class="fs-4 fw-bold text-danger">@Model.DeclinedCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sb-card p-3 mb-4">
+        <form method="get" asp-action="SentMessages" class="row g-2 align-items-end">
+            <div class="col-md-6 col-lg-4">
+                <label for="statusFilter" class="form-label small fw-semibold">Filtro sipas statusit</label>
+                <select id="statusFilter" name="status" class="form-select">
+                    <option value="">Të gjitha statuset</option>
+                    <option value="@ContactMessageStatus.Pending" selected="@(Model.StatusFilter == ContactMessageStatus.Pending)">Në pritje</option>
+                    <option value="@ContactMessageStatus.Replied" selected="@(Model.StatusFilter == ContactMessageStatus.Replied)">U përgjigj</option>
+                    <option value="@ContactMessageStatus.Declined" selected="@(Model.StatusFilter == ContactMessageStatus.Declined)">Refuzuar</option>
+                </select>
+            </div>
+            <div class="col-md-6 col-lg-4 d-flex gap-2">
+                <button type="submit" class="btn btn-sb-primary">Filtro</button>
+                <a asp-action="SentMessages" class="btn btn-sb-outline">Pastro</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Messages.Any())
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var item in Model.Messages)
+            {
+                <div class="sb-card sb-card-hover p-4">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-4">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrWhiteSpace(item.StudentProfilePhotoPath))
+                                {
+                                    <img src="@item.StudentProfilePhotoPath" alt="@item.StudentFullName"
+                                         class="rounded-circle object-fit-cover border flex-shrink-0" style="width: 48px; height: 48px;" />
+                                }
+                                else
+                                {
+                                    <div class="sb-company-placeholder rounded-circle" style="width: 48px; height: 48px;">
+                                        @item.StudentInitials
+                                    </div>
+                                }
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-truncate">@item.StudentFullName</div>
+                                    <div class="small text-muted text-truncate">
+                                        @(item.StudentStudyProgram ?? "Student")
+                                        @if (!string.IsNullOrWhiteSpace(item.StudentCity))
+                                        {
+                                            <span>&bull; @item.StudentCity</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.StudentUniversity))
+                                    {
+                                        <div class="small text-muted text-truncate">@item.StudentUniversity</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="badge @item.Status.ToBadgeClass()">@item.Status.ToAlbanian()</span>
+                                <span class="small text-muted">Dërguar më @item.SentAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">@item.Subject</h6>
+                            <p class="small text-secondary mb-0">@item.MessagePreview</p>
+                            @if (item.Status == ContactMessageStatus.Replied && !string.IsNullOrWhiteSpace(item.StudentReplyPreview))
+                            {
+                                <div class="mt-2 p-2 rounded bg-success-subtle border border-success-subtle small">
+                                    <strong class="text-success-emphasis">Përgjigjja e studentit:</strong> @item.StudentReplyPreview
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-lg-3 text-lg-end">
+                            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                                <a asp-action="SentMessageDetails" asp-route-id="@item.Id" class="btn btn-sb-primary btn-sm">
+                                    <i class="bi bi-envelope-open me-1"></i> Shiko detajet
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sb-card p-5 text-center">
+            <i class="bi bi-send fs-1 text-muted d-block mb-3"></i>
+            <h5 class="fw-bold">Nuk ka mesazhe të dërguara</h5>
+            <p class="text-muted mb-3">
+                Ende nuk keni dërguar asnjë kërkesë kontakti me këto kritere. Eksploroni profilet e studentëve për të gjetur kandidatë të përshtatshëm.
+            </p>
+            <a asp-action="Students" class="btn btn-sb-primary">
+                <i class="bi bi-search me-1"></i> Gjej Studentë
+            </a>
+        </div>
+    }
+</div>

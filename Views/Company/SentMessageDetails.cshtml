@@ -1,0 +1,156 @@
+@model CompanySentMessageDetailViewModel
+@{
+    ViewData["Title"] = $"{Model.Subject} - Mesazh i Dërguar";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-2">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a asp-action="Dashboard">Paneli i kompanisë</a></li>
+                <li class="breadcrumb-item"><a asp-action="SentMessages">Mesazhet e Dërguara</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Subject</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-2">
+            <div class="d-flex align-items-center gap-3">
+                @if (!string.IsNullOrWhiteSpace(Model.StudentProfilePhotoPath))
+                {
+                    <img src="@Model.StudentProfilePhotoPath" alt="@Model.StudentFullName"
+                         class="rounded-circle object-fit-cover border flex-shrink-0" style="width: 64px; height: 64px;" />
+                }
+                else
+                {
+                    <div class="sb-company-placeholder rounded-circle" style="width: 64px; height: 64px; font-size: 1.25rem;">
+                        @Model.StudentInitials
+                    </div>
+                }
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge @Model.Status.ToBadgeClass()">@Model.Status.ToAlbanian()</span>
+                        <span class="small text-muted">Dërguar më @Model.SentAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+                    <h1 class="h4 fw-bold mb-1">@Model.Subject</h1>
+                    <div class="small text-muted">
+                        Për: <strong>@Model.StudentFullName</strong>
+                        @if (!string.IsNullOrWhiteSpace(Model.StudentStudyProgram))
+                        {
+                            <span>&bull; @Model.StudentStudyProgram</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.StudentCity))
+                        {
+                            <span>&bull; @Model.StudentCity</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.CanViewStudentProfile)
+                {
+                    <a asp-action="StudentDetails" asp-route-id="@Model.StudentProfileId" class="btn btn-sb-teal btn-sm">
+                        <i class="bi bi-person-vcard me-1"></i> Profili i studentit
+                    </a>
+                }
+                <a asp-action="SentMessages" class="btn btn-sb-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Kthehu te mesazhet
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="sb-card p-4 p-lg-5 mb-4">
+                <h5 class="fw-bold mb-3">Mesazhi juaj</h5>
+                <p class="text-secondary pre-line mb-0">@Model.Message</p>
+            </div>
+
+            @if (Model.Status == ContactMessageStatus.Replied && !string.IsNullOrWhiteSpace(Model.StudentReply))
+            {
+                <div class="sb-card p-4 p-lg-5 border-success">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h5 class="fw-bold text-success mb-0">
+                            <i class="bi bi-reply-fill me-2"></i>Përgjigjja e studentit
+                        </h5>
+                        @if (Model.RespondedAt.HasValue)
+                        {
+                            <span class="small text-muted">
+                                Më @Model.RespondedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                            </span>
+                        }
+                    </div>
+                    <p class="text-dark pre-line mb-0">@Model.StudentReply</p>
+                </div>
+            }
+            else if (Model.Status == ContactMessageStatus.Declined)
+            {
+                <div class="sb-card p-4 border-danger">
+                    <div class="d-flex align-items-center gap-2 text-danger fw-bold mb-1">
+                        <i class="bi bi-x-circle-fill"></i> Kërkesa u refuzua
+                    </div>
+                    <p class="small text-muted mb-0">
+                        Studenti e ka refuzuar këtë kërkesë kontakti
+                        @if (Model.RespondedAt.HasValue)
+                        {
+                            <span>më @Model.RespondedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                        }
+                        .
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="sb-card p-4 bg-light">
+                    <div class="d-flex align-items-center gap-2 fw-semibold mb-1">
+                        <i class="bi bi-hourglass-split text-warning"></i> Në pritje të përgjigjes
+                    </div>
+                    <p class="small text-muted mb-0">
+                        Mesazhi është dërguar te studenti. Sapo studenti të përgjigjet ose ta refuzojë kërkesën, statusi do të përditësohet këtu.
+                    </p>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3">Detajet e marrësit</h5>
+                <div class="small d-flex flex-column gap-2">
+                    <div>
+                        <span class="text-muted d-block">Studenti</span>
+                        <span class="fw-semibold">@Model.StudentFullName</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.StudentUniversity))
+                    {
+                        <div>
+                            <span class="text-muted d-block">Universiteti</span>
+                            <span class="fw-semibold">@Model.StudentUniversity</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.StudentStudyProgram))
+                    {
+                        <div>
+                            <span class="text-muted d-block">Programi studimor</span>
+                            <span class="fw-semibold">@Model.StudentStudyProgram</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.StudentCity))
+                    {
+                        <div>
+                            <span class="text-muted d-block">Qyteti</span>
+                            <span class="fw-semibold">@Model.StudentCity</span>
+                        </div>
+                    }
+                </div>
+                <hr class="my-3" />
+                <p class="small text-muted mb-0">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    Të dhënat private të kontaktit të studentit (email, telefon) nuk ekspozohen nga platforma.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

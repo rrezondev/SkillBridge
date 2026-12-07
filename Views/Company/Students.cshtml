@@ -1,0 +1,206 @@
+@model StudentDiscoveryListViewModel
+@{
+    ViewData["Title"] = "Gjej Studentë";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Gjej Studentë</h1>
+                <p class="text-muted mb-0">
+                    U gjetën <strong>@Model.TotalCount</strong> studentë me profil aktiv dhe të dukshëm për kompanitë.
+                </p>
+            </div>
+            <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Paneli i kompanisë
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3">
+            <div class="sb-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-sliders me-2 text-primary"></i>Filtrat</h5>
+                </div>
+
+                <form method="get" asp-controller="Company" asp-action="Students" data-loading-form>
+                    <div class="mb-3">
+                        <label for="studentSearch" class="form-label small fw-semibold">Kërko student ose aftësi</label>
+                        <input id="studentSearch" type="text" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="p.sh. Liridon, C#, Figma..." />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="studentCity" class="form-label small fw-semibold">Qyteti</label>
+                        <select id="studentCity" name="City" class="form-select">
+                            <option value="">Të gjitha qytetet</option>
+                            @foreach (var city in Model.Cities)
+                            {
+                                <option value="@city" selected="@(Model.Filter.City == city)">@city</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="studentUniversity" class="form-label small fw-semibold">Universiteti / Kolegji</label>
+                        <select id="studentUniversity" name="University" class="form-select">
+                            <option value="">Të gjitha universitetet</option>
+                            @foreach (var uni in Model.Universities)
+                            {
+                                <option value="@uni" selected="@(Model.Filter.University == uni)">@uni</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="studentStudyProgram" class="form-label small fw-semibold">Fusha / Programi studimor</label>
+                        <select id="studentStudyProgram" name="StudyProgram" class="form-select">
+                            <option value="">Të gjitha fushat</option>
+                            @foreach (var prog in Model.StudyPrograms)
+                            {
+                                <option value="@prog" selected="@(Model.Filter.StudyProgram == prog)">@prog</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="studentSkillId" class="form-label small fw-semibold">Aftësia specifike</label>
+                        <select id="studentSkillId" name="SkillId" class="form-select">
+                            <option value="">Të gjitha aftësitë</option>
+                            @foreach (var skill in Model.Skills)
+                            {
+                                <option value="@skill.Id" selected="@(Model.Filter.SkillId == skill.Id)">@skill.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="studentAvailability" class="form-label small fw-semibold">Disponueshmëria</label>
+                        <select id="studentAvailability" name="Availability" class="form-select">
+                            <option value="">Të gjitha</option>
+                            <option value="@InternshipAvailability.Immediately" selected="@(Model.Filter.Availability == InternshipAvailability.Immediately)">Menjëherë i/e gatshme</option>
+                            <option value="@InternshipAvailability.PartTime" selected="@(Model.Filter.Availability == InternshipAvailability.PartTime)">Me orar të shkurtuar (Part-time)</option>
+                            <option value="@InternshipAvailability.FullTime" selected="@(Model.Filter.Availability == InternshipAvailability.FullTime)">Me orar të plotë (Full-time)</option>
+                            <option value="@InternshipAvailability.SummerOrFlexible" selected="@(Model.Filter.Availability == InternshipAvailability.SummerOrFlexible)">Praktikë verore / Fleksibile</option>
+                            <option value="@InternshipAvailability.NotAvailable" selected="@(Model.Filter.Availability == InternshipAvailability.NotAvailable)">Jo i/e disponueshëm aktualisht</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-sb-primary" data-loading-submit>
+                            <i class="bi bi-funnel me-1"></i> Apliko filtrat
+                        </button>
+                        <a asp-controller="Company" asp-action="Students" class="btn btn-sb-outline">
+                            Pastro Filtrat
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="col-lg-9">
+            @if (Model.Students.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var student in Model.Students)
+                    {
+                        <div class="col-md-6">
+                            <div class="sb-card sb-card-hover h-100 p-4 d-flex flex-column">
+                                <div class="d-flex align-items-start gap-3 mb-3">
+                                    @if (!string.IsNullOrWhiteSpace(student.ProfilePhotoPath))
+                                    {
+                                        <img src="@student.ProfilePhotoPath" alt="@student.FullName"
+                                             class="rounded-circle object-fit-cover border flex-shrink-0" style="width: 56px; height: 56px;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="sb-company-placeholder rounded-circle" style="width: 56px; height: 56px;">
+                                            @student.Initials
+                                        </div>
+                                    }
+                                    <div class="min-w-0 flex-grow-1">
+                                        <h5 class="fw-bold mb-1 text-truncate">@student.FullName</h5>
+                                        <div class="small text-muted text-truncate">@student.StudyProgram</div>
+                                        <span class="badge rounded-pill @student.Availability.ToBadgeClass() mt-2">
+                                            @student.Availability.ToAlbanian()
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="small text-muted mb-2">
+                                    <div><i class="bi bi-mortarboard me-1 text-primary"></i>@student.University</div>
+                                    <div><i class="bi bi-geo-alt me-1 text-primary"></i>@student.City &bull; @student.AcademicYear</div>
+                                </div>
+
+                                <p class="text-secondary small mb-3 flex-grow-1">
+                                    @student.ShortBio
+                                </p>
+
+                                @if (student.Skills.Any())
+                                {
+                                    <div class="d-flex flex-wrap gap-1 mb-3">
+                                        @foreach (var skill in student.Skills.Take(5))
+                                        {
+                                            <span class="sb-skill-pill">@skill.Name</span>
+                                        }
+                                        @if (student.Skills.Count > 5)
+                                        {
+                                            <span class="sb-skill-pill">+@(student.Skills.Count - 5)</span>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="border-top pt-3 mt-auto d-grid">
+                                    <a asp-controller="Company" asp-action="StudentDetails" asp-route-id="@student.Id" class="btn btn-sb-primary btn-sm">
+                                        <i class="bi bi-person-vcard me-1"></i> Shiko Profilin
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Faqëzimi i studentëve">
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.Filter.Page ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-controller="Company"
+                                       asp-action="Students"
+                                       asp-route-Search="@Model.Filter.Search"
+                                       asp-route-City="@Model.Filter.City"
+                                       asp-route-University="@Model.Filter.University"
+                                       asp-route-StudyProgram="@Model.Filter.StudyProgram"
+                                       asp-route-SkillId="@Model.Filter.SkillId"
+                                       asp-route-Availability="@Model.Filter.Availability"
+                                       asp-route-Page="@i">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="sb-card p-5 text-center">
+                    <i class="bi bi-people fs-1 text-muted d-block mb-3"></i>
+                    <h5 class="fw-bold">Nuk u gjet asnjë student me këto kritere</h5>
+                    <p class="text-muted mb-3">
+                        Aktualisht nuk ka studentë të dukshëm që përputhen me filtrat e zgjedhur. Provoni të pastroni ose zgjeroni kriteret.
+                    </p>
+                    <a asp-controller="Company" asp-action="Students" class="btn btn-sb-outline">
+                        Pastro Filtrat
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

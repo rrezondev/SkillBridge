@@ -1,0 +1,248 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Paneli i Studentit";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Mirë se erdhe, @Model.Profile.FirstName!</h1>
+                <p class="text-muted mb-0">
+                    @Model.Profile.StudyProgram &bull; @Model.Profile.University
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Messages" class="btn btn-sb-outline btn-sm">
+                    <i class="bi bi-envelope me-1"></i> Mesazhet
+                    @if (Model.UnreadMessagesCount > 0)
+                    {
+                        <span class="badge bg-primary ms-1">@Model.UnreadMessagesCount</span>
+                    }
+                </a>
+                <a asp-action="Profile" class="btn btn-sb-outline btn-sm">
+                    <i class="bi bi-person-gear me-1"></i> Përditëso profilin
+                </a>
+                <a asp-controller="Internship" asp-action="Index" class="btn btn-sb-teal btn-sm">
+                    <i class="bi bi-search me-1"></i> Gjej praktika
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="sb-stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Aplikime totale</div>
+                    <div class="fs-3 fw-bold">@Model.TotalApplications</div>
+                </div>
+                <div class="sb-stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-send"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sb-stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Të dërguara</div>
+                    <div class="fs-3 fw-bold">@Model.SubmittedCount</div>
+                </div>
+                <div class="sb-stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sb-stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Në shqyrtim</div>
+                    <div class="fs-3 fw-bold">@Model.UnderReviewCount</div>
+                </div>
+                <div class="sb-stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-eye"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="sb-stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="small text-muted">Të pranuara</div>
+                    <div class="fs-3 fw-bold text-success">@Model.AcceptedCount</div>
+                </div>
+                <div class="sb-stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Completion & Quick Links -->
+        <div class="col-lg-4">
+            <div class="sb-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-bold mb-0">Plotësimi i profilit</h5>
+                    <span class="fw-bold text-primary">@Model.ProfileCompletionPercentage%</span>
+                </div>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: @Model.ProfileCompletionPercentage%"></div>
+                </div>
+
+                @if (Model.MissingProfileFields.Any())
+                {
+                    <div class="small text-muted mb-2">Për profil të plotë shtoni:</div>
+                    <ul class="small text-muted ps-3 mb-3">
+                        @foreach (var field in Model.MissingProfileFields.Take(4))
+                        {
+                            <li>@field</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="small text-success mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i>Profili juaj është i plotësuar 100%!
+                    </div>
+                }
+
+                <div class="d-grid gap-2">
+                    <a asp-action="Messages" class="btn btn-sb-primary btn-sm">
+                        <i class="bi bi-envelope me-1"></i> Mesazhet (@Model.TotalMessagesCount)
+                    </a>
+                    <a asp-action="Profile" class="btn btn-sb-outline btn-sm">
+                        <i class="bi bi-file-earmark-pdf me-1"></i> Profili &amp; CV (PDF)
+                    </a>
+                    <a asp-action="Skills" class="btn btn-sb-outline btn-sm">
+                        <i class="bi bi-stars me-1"></i> Menaxho aftësitë (@Model.Profile.StudentSkills.Count)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="col-lg-8">
+            <div class="sb-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Aplikimet e fundit</h5>
+                    <a asp-action="MyApplications" class="small fw-semibold text-decoration-none">Shiko të gjitha</a>
+                </div>
+
+                @if (Model.RecentApplications.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Praktika</th>
+                                    <th>Kompania</th>
+                                    <th>Data</th>
+                                    <th>Statusi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var app in Model.RecentApplications)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Internship" asp-action="Details" asp-route-id="@app.InternshipId" class="fw-semibold text-decoration-none text-dark">
+                                                @app.Internship.Title
+                                            </a>
+                                        </td>
+                                        <td class="small text-muted">@app.Internship.CompanyProfile.CompanyName</td>
+                                        <td class="small text-muted">@app.AppliedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                                        <td>
+                                            <span class="badge @app.Status.ToBadgeClass()">@app.Status.ToAlbanian()</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        Ende nuk keni aplikuar në asnjë praktikë.
+                        <div class="mt-2">
+                            <a asp-controller="Internship" asp-action="Index" class="btn btn-sm btn-sb-primary">Eksploro praktikat</a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Messages from Companies -->
+            <div class="sb-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">Mesazhet nga kompanitë</h5>
+                        <div class="small text-muted">
+                            Të palexuara: <strong>@Model.UnreadMessagesCount</strong> &bull;
+                            Në pritje të përgjigjes: <strong>@Model.PendingMessagesCount</strong>
+                        </div>
+                    </div>
+                    <a asp-action="Messages" class="small fw-semibold text-decoration-none">Shiko të gjitha</a>
+                </div>
+
+                @if (Model.RecentMessages.Any())
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var msg in Model.RecentMessages)
+                        {
+                            <a asp-action="MessageDetails" asp-route-id="@msg.Id"
+                               class="border rounded-3 p-3 text-decoration-none text-dark d-flex justify-content-between align-items-center gap-2 @(msg.IsReadByStudent ? "" : "bg-light border-primary")">
+                                <div class="min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <span class="fw-semibold">@msg.CompanyName</span>
+                                        <span class="badge @msg.Status.ToBadgeClass()">@msg.Status.ToAlbanian()</span>
+                                        @if (!msg.IsReadByStudent)
+                                        {
+                                            <span class="badge bg-primary">I palexuar</span>
+                                        }
+                                    </div>
+                                    <div class="small fw-medium text-truncate">@msg.Subject</div>
+                                </div>
+                                <span class="small text-muted flex-shrink-0">@msg.SentAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-3 text-muted small">
+                        Nuk keni marrë ende mesazhe direkte nga kompanitë.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Internships -->
+    <div class="mt-2">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Praktika të rekomanduara për ju</h4>
+            <a asp-controller="Internship" asp-action="Index" class="small fw-semibold text-decoration-none">Shiko më shumë</a>
+        </div>
+
+        @if (Model.RecommendedInternships.Any())
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.RecommendedInternships)
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <partial name="_InternshipCard" model="item" />
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="sb-card p-4 text-center text-muted">
+                Nuk ka rekomandime të reja momentalisht.
+            </div>
+        }
+    </div>
+</div>

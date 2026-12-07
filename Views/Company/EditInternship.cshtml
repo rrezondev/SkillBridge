@@ -1,0 +1,30 @@
+@model InternshipFormViewModel
+@{
+    ViewData["Title"] = "Ndrysho shpalljen";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1">Ndrysho shpalljen e praktikës</h1>
+        <p class="text-muted mb-0">Përditësoni të dhënat e shpalljes suaj.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="sb-card p-4 p-lg-5">
+        <form asp-action="EditInternship" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_InternshipFormPartial" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-sb-primary px-4">
+                    <i class="bi bi-save me-2"></i>Ruaj ndryshimet
+                </button>
+                <a asp-action="Internships" class="btn btn-sb-outline">Kthehu te shpalljet</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

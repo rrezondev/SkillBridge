@@ -1,0 +1,117 @@
+@model InternshipFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Title" class="form-label fw-semibold"></label>
+        <input asp-for="Title" class="form-control" placeholder="p.sh. Praktikant për Zhvillim Web (.NET)" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+        <select asp-for="CategoryId" class="form-select">
+            <option value="">Zgjidh kategorinë...</option>
+            @foreach (var cat in Model.AvailableCategories)
+            {
+                <option value="@cat.Id">@cat.Name</option>
+            }
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="City" class="form-label fw-semibold"></label>
+        <select asp-for="City" class="form-select">
+            @foreach (var city in KosovoConstants.Cities)
+            {
+                <option value="@city">@city</option>
+            }
+        </select>
+        <span asp-validation-for="City" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="WorkArrangement" class="form-label fw-semibold"></label>
+        <select asp-for="WorkArrangement" class="form-select">
+            <option value="@WorkArrangement.OnSite">Në zyrë</option>
+            <option value="@WorkArrangement.Remote">Online (Remote)</option>
+            <option value="@WorkArrangement.Hybrid">Hibride</option>
+        </select>
+        <span asp-validation-for="WorkArrangement" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DurationMonths" class="form-label fw-semibold"></label>
+        <input asp-for="DurationMonths" type="number" min="1" max="24" class="form-control" />
+        <span asp-validation-for="DurationMonths" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="OpenPositions" class="form-label fw-semibold"></label>
+        <input asp-for="OpenPositions" type="number" min="1" max="50" class="form-control" />
+        <span asp-validation-for="OpenPositions" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ApplicationDeadline" class="form-label fw-semibold"></label>
+        <input asp-for="ApplicationDeadline" type="date" class="form-control" />
+        <span asp-validation-for="ApplicationDeadline" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsPaid" class="form-check-input" />
+            <label asp-for="IsPaid" class="form-check-label fw-semibold"></label>
+        </div>
+    </div>
+
+    <div class="col-md-4" id="stipendGroup">
+        <label asp-for="MonthlyStipendEur" class="form-label fw-semibold"></label>
+        <div class="input-group">
+            <input asp-for="MonthlyStipendEur" type="number" step="10" min="0" class="form-control" placeholder="p.sh. 300" />
+            <span class="input-group-text">EUR</span>
+        </div>
+        <span asp-validation-for="MonthlyStipendEur" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label fw-semibold"></label>
+        <textarea asp-for="Description" rows="4" class="form-control" placeholder="Përshkruani rolin e praktikantit, ekipin dhe projektet ku do të angazhohet..."></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Responsibilities" class="form-label fw-semibold"></label>
+        <textarea asp-for="Responsibilities" rows="5" class="form-control" placeholder="- Detyra 1&#10;- Detyra 2&#10;- Detyra 3"></textarea>
+        <span asp-validation-for="Responsibilities" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Requirements" class="form-label fw-semibold"></label>
+        <textarea asp-for="Requirements" rows="5" class="form-control" placeholder="- Kërkesa 1&#10;- Kërkesa 2&#10;- Kërkesa 3"></textarea>
+        <span asp-validation-for="Requirements" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label fw-semibold">Aftësitë e kërkuara</label>
+        <div class="row g-2 p-3 bg-light rounded-3 border">
+            @foreach (var skill in Model.AvailableSkills)
+            {
+                var isChecked = Model.SelectedSkillIds.Contains(skill.Id);
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SelectedSkillIds" value="@skill.Id" id="skill_@skill.Id" checked="@isChecked" />
+                        <label class="form-check-label small" for="skill_@skill.Id">@skill.Name</label>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="AdditionalSkills" class="form-label fw-semibold"></label>
+        <input asp-for="AdditionalSkills" class="form-control" placeholder="p.sh. Docker, Power BI, Trello" />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label fw-semibold"></label>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,145 @@
+@model InternshipListViewModel
+@{
+    ViewData["Title"] = "Praktikat e disponueshme";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Shfleto Praktikat Profesionale</h1>
+                <p class="text-muted mb-0">
+                    U gjetën <strong>@Model.TotalCount</strong> mundësi praktike aktive në Kosovë.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3">
+            <div class="sb-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-sliders me-2 text-primary"></i>Filtrat</h5>
+                    <a asp-controller="Internship" asp-action="Index" class="small text-decoration-none">Pastro</a>
+                </div>
+
+                <form method="get" asp-controller="Internship" asp-action="Index">
+                    <div class="mb-3">
+                        <label for="filterSearch" class="form-label small fw-semibold">Kërko me fjalë kyçe</label>
+                        <input id="filterSearch" type="text" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="p.sh. C#, Dizajn, Prishtinë..." />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="filterCategoryId" class="form-label small fw-semibold">Kategoria / Fusha</label>
+                        <select id="filterCategoryId" name="CategoryId" class="form-select">
+                            <option value="">Të gjitha kategoritë</option>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <option value="@cat.Id" selected="@(Model.Filter.CategoryId == cat.Id)">@cat.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="filterCity" class="form-label small fw-semibold">Qyteti</label>
+                        <select id="filterCity" name="City" class="form-select">
+                            <option value="">Të gjitha qytetet</option>
+                            @foreach (var city in Model.Cities)
+                            {
+                                <option value="@city" selected="@(Model.Filter.City == city)">@city</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="filterWorkArrangement" class="form-label small fw-semibold">Mënyra e punës</label>
+                        <select id="filterWorkArrangement" name="WorkArrangement" class="form-select">
+                            <option value="">Të gjitha</option>
+                            <option value="@WorkArrangement.OnSite" selected="@(Model.Filter.WorkArrangement == WorkArrangement.OnSite)">Në zyrë</option>
+                            <option value="@WorkArrangement.Remote" selected="@(Model.Filter.WorkArrangement == WorkArrangement.Remote)">Online (Remote)</option>
+                            <option value="@WorkArrangement.Hybrid" selected="@(Model.Filter.WorkArrangement == WorkArrangement.Hybrid)">Hibride</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="filterMaxDurationMonths" class="form-label small fw-semibold">Kohëzgjatja maksimale</label>
+                        <select id="filterMaxDurationMonths" name="MaxDurationMonths" class="form-select">
+                            <option value="">Çfarëdo kohëzgjatje</option>
+                            <option value="3" selected="@(Model.Filter.MaxDurationMonths == 3)">Deri në 3 muaj</option>
+                            <option value="6" selected="@(Model.Filter.MaxDurationMonths == 6)">Deri në 6 muaj</option>
+                            <option value="12" selected="@(Model.Filter.MaxDurationMonths == 12)">Deri në 12 muaj</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="filterDeadlineWindow" class="form-label small fw-semibold">Afati i aplikimit</label>
+                        <select id="filterDeadlineWindow" name="DeadlineWindow" class="form-select">
+                            <option value="">Të gjitha afatet</option>
+                            <option value="7days" selected="@(Model.Filter.DeadlineWindow == "7days")">Brenda 7 ditëve</option>
+                            <option value="14days" selected="@(Model.Filter.DeadlineWindow == "14days")">Brenda 14 ditëve</option>
+                            <option value="30days" selected="@(Model.Filter.DeadlineWindow == "30days")">Brenda 30 ditëve</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-sb-primary">
+                            <i class="bi bi-funnel me-1"></i> Apliko filtrat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="col-lg-9">
+            @if (Model.Internships.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var internship in Model.Internships)
+                    {
+                        <div class="col-md-6">
+                            <partial name="_InternshipCard" model="internship" />
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Faqëzimi i praktikave">
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.Filter.Page ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-controller="Internship"
+                                       asp-action="Index"
+                                       asp-route-Search="@Model.Filter.Search"
+                                       asp-route-CategoryId="@Model.Filter.CategoryId"
+                                       asp-route-City="@Model.Filter.City"
+                                       asp-route-WorkArrangement="@Model.Filter.WorkArrangement"
+                                       asp-route-MaxDurationMonths="@Model.Filter.MaxDurationMonths"
+                                       asp-route-DeadlineWindow="@Model.Filter.DeadlineWindow"
+                                       asp-route-Page="@i">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="sb-card p-5 text-center">
+                    <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+                    <h5 class="fw-bold">Nuk u gjet asnjë praktikë me këto kritere</h5>
+                    <p class="text-muted mb-3">Provoni të ndryshoni filtrat ose fjalët kyçe të kërkimit.</p>
+                    <a asp-controller="Internship" asp-action="Index" class="btn btn-sb-outline">
+                        Shfaq të gjitha praktikat
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+@model AdminCategoryViewModel
+@{
+    ViewData["Title"] = "Menaxhimi i Kategorive";
+}
+
+<div class="sb-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Kategoritë e Praktikave</h1>
+                <p class="text-muted mb-0">Krijoni, përditësoni ose çaktivizoni fushat profesionale të platformës.</p>
+            </div>
+            <a asp-action="Dashboard" class="btn btn-sb-outline btn-sm">Paneli Admin</a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sb-card p-4">
+                <h5 class="fw-bold mb-3">
+                    @(Model.Form.Id == 0 ? "Shto kategori të re" : "Ndrysho kategorinë")
+                </h5>
+
+                <form asp-action="SaveCategory" method="post">
+                    <input type="hidden" asp-for="Form.Id" />
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Form.Name" class="form-control" placeholder="p.sh. Inteligjenca Artificiale" />
+                        <span asp-validation-for="Form.Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Form.Description" rows="3" class="form-control"></textarea>
+                        <span asp-validation-for="Form.Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.IconClass" class="form-label fw-semibold"></label>
+                        <input asp-for="Form.IconClass" class="form-control" placeholder="bi-code-slash" />
+                        <div class="form-text">Përdorni klasa të Bootstrap Icons (p.sh. bi-briefcase, bi-cpu).</div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input asp-for="Form.IsActive" class="form-check-input" />
+                        <label asp-for="Form.IsActive" class="form-check-label fw-semibold"></label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-sb-primary">
+                            @(Model.Form.Id == 0 ? "Shto kategorinë" : "Ruaj ndryshimet")
+                        </button>
+                        @if (Model.Form.Id != 0)
+                        {
+                            <a asp-action="Categories" class="btn btn-sb-outline">Anulo ndryshimin</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="sb-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Kategoria</th>
+                                <th>Praktika</th>
+                                <th>Gjendja</th>
+                                <th class="text-end">Veprime</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi @cat.IconClass text-primary fs-5"></i>
+                                            <div>
+                                                <div class="fw-semibold">@cat.Name</div>
+                                                <div class="small text-muted">@cat.Description</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="small fw-semibold">@cat.Internships.Count</td>
+                                    <td>
+                                        @if (cat.IsActive)
+                                        {
+                                            <span class="badge bg-success-subtle text-success">Aktive</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary-subtle text-secondary">Joaktive</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <a asp-action="Categories" asp-route-editId="@cat.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-action="DeleteCategory" method="post" class="d-inline"
+                                                  onsubmit="return confirm('A jeni i sigurt që dëshironi ta fshini këtë kategori?');">
+                                                <input type="hidden" name="id" value="@cat.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
